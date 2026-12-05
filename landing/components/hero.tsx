@@ -19,7 +19,7 @@ export function Hero({ stats }: HeroProps) {
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       >
         <Image
-          src="/hero-background-color.png"
+          src="/hero-background.webp"
           alt=""
           fill
           className="object-cover object-center"

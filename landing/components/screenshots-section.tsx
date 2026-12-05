@@ -10,12 +10,13 @@ type Screenshot = {
   title: string;
   description: string;
   src: string;
+  thumbSrc: string;
   alt: string;
   /** Set to false until the preview image exists in `public/previews/`. */
   enabled?: boolean;
 };
 
-/** Add images to `public/previews/` using the `src` filenames below. */
+/** Full shots are `*.webp`; the tab strip uses the smaller `*-thumb.webp`. */
 const allScreenshots: Screenshot[] = [
   {
     id: "home",
@@ -23,7 +24,8 @@ const allScreenshots: Screenshot[] = [
     title: "Pick up where you left off",
     description:
       "Featured picks and your continue-watching row are front and center—so the next episode is always one click away.",
-    src: "/previews/home.png",
+    src: "/previews/home.webp",
+    thumbSrc: "/previews/home-thumb.webp",
     alt: "Openanime home screen with featured anime and continue watching",
   },
   {
@@ -32,7 +34,8 @@ const allScreenshots: Screenshot[] = [
     title: "Browse every episode at a glance",
     description:
       "Scroll through a show’s full episode list with thumbnails and titles—pick the one you want without leaving the app.",
-    src: "/previews/episode-list.png",
+    src: "/previews/episode-list.webp",
+    thumbSrc: "/previews/episode-list-thumb.webp",
     alt: "Openanime episode list with thumbnail grid for an anime series",
   },
   {
@@ -41,7 +44,8 @@ const allScreenshots: Screenshot[] = [
     title: "Watch in a focused player",
     description:
       "Full-screen playback with subtitles, skip controls, episode switching, and a clean overlay that stays out of the way while you watch.",
-    src: "/previews/player.png",
+    src: "/previews/player.webp",
+    thumbSrc: "/previews/player-thumb.webp",
     alt: "Openanime video player with playback controls and subtitles",
   },
   {
@@ -50,7 +54,8 @@ const allScreenshots: Screenshot[] = [
     title: "Find something new to watch",
     description:
       "Search by title or browse results as you type—jump straight into a show without digging through menus.",
-    src: "/previews/search.png",
+    src: "/previews/search.webp",
+    thumbSrc: "/previews/search-thumb.webp",
     alt: "Openanime search screen with browse results",
   },
   {
@@ -59,7 +64,8 @@ const allScreenshots: Screenshot[] = [
     title: "Your watch history, at a glance",
     description:
       "See episodes watched, time stats, and every title with progress and timestamps—resume right where you left off.",
-    src: "/previews/history.png",
+    src: "/previews/history.webp",
+    thumbSrc: "/previews/history-thumb.webp",
     alt: "Openanime history page with watch stats and a list of recently watched episodes",
   },
 ];
@@ -99,11 +105,10 @@ export function ScreenshotsSection() {
               key={active.src}
               src={active.src}
               alt={active.alt}
-              width={0}
-              height={0}
+              width={2640}
+              height={1600}
               sizes="(max-width: 768px) 100vw, 1152px"
               className="h-auto w-full transition-opacity duration-500"
-              priority={activeIndex === 0}
             />
           </div>
         </div>
@@ -139,7 +144,7 @@ export function ScreenshotsSection() {
                   )}
                 >
                   <Image
-                    src={shot.src}
+                    src={shot.thumbSrc}
                     alt=""
                     fill
                     className="object-cover object-top"
