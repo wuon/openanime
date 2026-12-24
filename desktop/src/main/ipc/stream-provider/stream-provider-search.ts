@@ -16,6 +16,7 @@ function getNativeStreamProvider(
 ): NativeStreamProviderBridge | null {
   if (
     provider === "hianime" ||
+    provider === "miruro" ||
     provider === "anidb" ||
     provider === "animepahe" ||
     provider === "animeparadise" ||

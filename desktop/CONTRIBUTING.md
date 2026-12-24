@@ -126,6 +126,7 @@ Three reference implementations cover most approaches:
 | Provider      | Style                                                | Main files                                                                                           |
 | ------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | **HiAnime**   | hianime.at scrape + ZokoAnime XOR embed              | `hianime/hianime-stream-provider.ts`, `hianime/hianime-browser-fetch.ts`, `hianime/hianime-embed.ts` |
+| **Miruro**    | miruro.cx HTML scrape (ani-cli v5.2)                 | `miruro/miruro-stream-provider.ts`, `miruro/miruro-parse.ts`, `miruro/miruro-fetch.ts`               |
 | **AllAnime**  | GraphQL + embed resolution                           | `allanime/allanime-stream-provider.ts`, `allanime/allanime-gql.ts`                                   |
 | **AniDB**     | anidb.app browse/API + CF browser session (disabled) | `anidb/anidb-stream-provider.ts`, `anidb/anidb-browser-fetch.ts`                                     |
 | **AnimePahe** | HTML/API scrape + hidden browser for challenges      | `animepahe-stream-provider.ts`                                                                       |
@@ -230,6 +231,7 @@ The app uses [`electron-log`](https://www.npmjs.com/package/electron-log) (`src/
 In development, providers still log with tagged prefixes, e.g.:
 
 - `[hianime-provider]`, `[hianime-browser]`
+- `[miruro-provider]`
 - `[allanime-stream]`
 - `[anidb-provider]`, `[anidb-browser]`
 - `[animepahe-provider]`
@@ -283,6 +285,7 @@ src/main/
     stream-providers/
       stream-provider.ts          # interface + registry
       hianime/
+      miruro/
       allanime/
       anidb/
       animepahe-stream-provider.ts

@@ -8,6 +8,20 @@ export function isWebVttSubtitleUrl(url: string): boolean {
   return subtitlePathMatches(url, /\.vtt$/i);
 }
 
+/**
+ * Softsubs are sometimes disguised with image extensions.
+ * Treat those URLs as subtitle candidates so ASS/VTT bodies can be normalized.
+ */
+export function isSubtitleCandidateUrl(url: string): boolean {
+  return subtitlePathMatches(url, /\.(ass|ssa|vtt|srt|jpeg|jpg|png)$/i);
+}
+
+/** True when a downloaded subtitle body is ASS/SSA rather than WebVTT. */
+export function looksLikeAssSubtitle(body: string): boolean {
+  const head = body.trimStart().slice(0, 400);
+  return /^\[Script Info\]/i.test(head) || /^Dialogue:/im.test(head);
+}
+
 function subtitlePathMatches(url: string, pattern: RegExp): boolean {
   try {
     return pattern.test(new URL(url).pathname);

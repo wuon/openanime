@@ -7,6 +7,7 @@ import { AnidbStreamProvider } from "./anidb/anidb-stream-provider";
 import { AnimePaheStreamProvider } from "./animepahe-stream-provider";
 import { AnimeParadiseStreamProvider } from "./animeparadise-stream-provider";
 import { HianimeStreamProvider } from "./hianime/hianime-stream-provider";
+import { MiruroStreamProvider } from "./miruro/miruro-stream-provider";
 import { ReanimeStreamProvider } from "./reanime/reanime-stream-provider";
 import { SenshiStreamProvider } from "./senshi/senshi-stream-provider";
 
@@ -56,6 +57,7 @@ export interface StreamProvider {
 
 export const streamProviders: Record<StreamProviderName, StreamProvider> = {
   hianime: new HianimeStreamProvider(),
+  miruro: new MiruroStreamProvider(),
   allanime: new AllAnimeStreamProvider(),
   anidb: new AnidbStreamProvider(),
   animepahe: new AnimePaheStreamProvider(),

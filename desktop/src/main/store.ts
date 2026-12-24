@@ -5,6 +5,7 @@ interface AppStoreSchema {
   "privacy.incognito"?: boolean;
   "stream.provider"?:
     | "hianime"
+    | "miruro"
     | "allanime"
     | "anidb"
     | "animepahe"

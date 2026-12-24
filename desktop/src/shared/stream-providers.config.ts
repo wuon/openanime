@@ -3,9 +3,10 @@
  * Set `enabled: false` to hide a provider from settings and block its IPC routes.
  */
 export const streamProviderAvailability = {
-  hianime: true,
+  hianime: false,
+  miruro: true,
   anidb: false,
-  allanime: true,
+  allanime: false,
   animepahe: false,
   animeparadise: false,
   reanime: false,

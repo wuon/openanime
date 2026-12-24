@@ -142,3 +142,30 @@ export function filterHlsMasterToVariant(
 
   return kept ? out.join("\n") : master;
 }
+
+function isHlsAudioMediaLine(line: string): boolean {
+  return line.startsWith("#EXT-X-MEDIA:") && /(?:^|[:,])TYPE=AUDIO(?:,|$)/i.test(line);
+}
+
+function isHlsDefaultMediaLine(line: string): boolean {
+  return /(?:^|[:,])DEFAULT=YES(?:,|$)/i.test(line);
+}
+
+/**
+ * Keep the DEFAULT=YES audio rendition when a master lists several languages.
+ * ffmpeg maps `0:a:0`, which is otherwise the first listed track rather than
+ * the HLS default (Japanese on multi-audio softsub masters).
+ */
+export function filterHlsMasterToDefaultAudio(master: string): string {
+  const lines = master.split(/\r?\n/);
+  const audioLines = lines.filter(isHlsAudioMediaLine);
+  if (audioLines.length <= 1) return master;
+
+  const defaultAudio = audioLines.filter(isHlsDefaultMediaLine);
+  if (defaultAudio.length === 0) return master;
+
+  const keep = new Set(defaultAudio);
+  return lines
+    .filter((line) => !isHlsAudioMediaLine(line) || keep.has(line))
+    .join("\n");
+}

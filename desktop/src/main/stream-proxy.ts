@@ -41,9 +41,14 @@ import { fetchUpstream, normalizeStreamReferer } from "@/main/stream-proxy-upstr
 import {
   convertAssToWebVtt,
   isAssSubtitleUrl,
+  isSubtitleCandidateUrl,
   isWebVttSubtitleUrl,
+  looksLikeAssSubtitle,
 } from "@/main/utils/ass-to-webvtt";
-import { filterHlsMasterToVariant } from "@/shared/utils/hls-master";
+import {
+  filterHlsMasterToDefaultAudio,
+  filterHlsMasterToVariant,
+} from "@/shared/utils/hls-master";
 import { isHlsPlaylistUrl } from "@/shared/utils/hls-url";
 
 let server: http.Server | null = null;
@@ -477,6 +482,17 @@ function handleStreamPassthrough(req: IncomingMessage, res: ServerResponse, pars
             });
           }
         }
+        // Keep the HLS default audio track. Multi-audio masters often list a
+        // non-default language first, and ffmpeg maps 0:a:0.
+        if (manifestBody.includes("TYPE=AUDIO")) {
+          const beforeAudio = manifestBody;
+          manifestBody = filterHlsMasterToDefaultAudio(manifestBody);
+          if (IS_DEV && beforeAudio !== manifestBody) {
+            console.info("[stream-proxy] filtered HLS master to default audio", {
+              targetUrl: targetUrl.slice(0, 96),
+            });
+          }
+        }
         const rewrittenBody = rewriteHlsManifest(
           manifestBody,
           targetUrl,
@@ -490,14 +506,44 @@ function handleStreamPassthrough(req: IncomingMessage, res: ServerResponse, pars
         return;
       }
 
-      // Flixcloud softsubs are ASS; browsers need WebVTT for native <track> support.
-      if (status < 400 && isAssSubtitleUrl(targetUrl)) {
-        const assBody = await fetchRes.text();
-        const vttBody = convertAssToWebVtt(assBody);
-        resHeaders["content-type"] = "text/vtt; charset=utf-8";
+      // Softsubs may be ASS, or ASS/VTT disguised as .jpeg. HLS media segments
+      // are often served as .jpeg too, so never decode /stream/segment.ts as text.
+      const isMediaSegmentRequest = parsed.pathname === "/stream/segment.ts";
+      if (
+        !isMediaSegmentRequest &&
+        status < 400 &&
+        (isAssSubtitleUrl(targetUrl) || isSubtitleCandidateUrl(targetUrl))
+      ) {
+        const subtitleBytes = Buffer.from(await fetchRes.arrayBuffer());
+        const subtitleBody = subtitleBytes.toString("utf8");
+        const looksLikeTextSubtitle =
+          !subtitleBytes.includes(0) &&
+          (isAssSubtitleUrl(targetUrl) ||
+            isWebVttSubtitleUrl(targetUrl) ||
+            looksLikeAssSubtitle(subtitleBody) ||
+            subtitleBody.trimStart().startsWith("WEBVTT"));
+
+        if (!looksLikeTextSubtitle) {
+          applyProxyCorsHeaders(resHeaders);
+          res.writeHead(status === 206 ? 206 : status, resHeaders);
+          res.end(subtitleBytes);
+          return;
+        }
+
+        if (isAssSubtitleUrl(targetUrl) || looksLikeAssSubtitle(subtitleBody)) {
+          const vttBody = convertAssToWebVtt(subtitleBody);
+          resHeaders["content-type"] = "text/vtt; charset=utf-8";
+          applyProxyCorsHeaders(resHeaders);
+          res.writeHead(200, resHeaders);
+          res.end(vttBody);
+          return;
+        }
+        if (isWebVttSubtitleUrl(targetUrl) || subtitleBody.trimStart().startsWith("WEBVTT")) {
+          resHeaders["content-type"] = "text/vtt; charset=utf-8";
+        }
         applyProxyCorsHeaders(resHeaders);
-        res.writeHead(200, resHeaders);
-        res.end(vttBody);
+        res.writeHead(status === 206 ? 206 : status, resHeaders);
+        res.end(subtitleBody);
         return;
       }
 

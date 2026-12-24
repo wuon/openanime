@@ -110,8 +110,12 @@ export function WatchVideoPlayerShell({
     const onPlaying = () => {
       setActiveSubtitleLabel((current) => {
         if (current != null) return current;
+        const englishTrack = subtitleTracks.find(
+          (track) => /english/i.test(track.label) && !/forced/i.test(track.label)
+        );
         return (
           subtitleTracks.find((track) => track.default)?.label ??
+          englishTrack?.label ??
           subtitleTracks[0]?.label ??
           null
         );

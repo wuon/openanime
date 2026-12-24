@@ -14,6 +14,7 @@ type StreamMode = "sub" | "dub";
 
 type StreamProvider =
   | "hianime"
+  | "miruro"
   | "allanime"
   | "anidb"
   | "animepahe"
